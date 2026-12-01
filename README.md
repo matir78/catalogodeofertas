@@ -85,3 +85,7 @@ Reemplazar `public/catalogo.pdf`, ajustar `public/config.json` y hacer un nuevo 
 ## Controles del visor
 
 `public/config.json` conserva las opciones del catálogo: `pdf`, `logo`, `title`, `subtitle`, `accent`, `showDownload`, `showShare`, `desktopSpread`, `realisticFlip`, `flipDuration`, `preloadPages`, `maxRenderPixels`, `maxZoom` y `wheelFlip`. El detalle del comportamiento vigente está en `CHANGELOG.md`.
+
+## Lectura cómoda
+
+Los controles principales **Anterior** y **Siguiente** tienen objetivos táctiles amplios y etiquetas visibles. El contador expresa el progreso como “Página X de Y”; el resto de las herramientas conserva su presentación compacta para dejar más espacio al catálogo.

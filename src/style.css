@@ -4,3 +4,20 @@
 
 /* StPageFlip owns positioning and clipping of the actual sheets. */
 .real-book .paper-leaf img{overflow:hidden}.real-book .stf__wrapper,.real-book .stf__block{touch-action:none}.real-book{user-select:none;-webkit-user-select:none}
+
+/* Clear, wide page navigation without enlarging the rest of the toolbar. */
+.navigation{gap:8px}
+.navigation button{display:flex;align-items:center;justify-content:center;flex-direction:row;gap:7px;min-width:104px;min-height:52px;padding:0 12px;border:1px solid #68766c;border-radius:12px;background:#26332c;font-size:15px;font-weight:650;white-space:nowrap}
+.navigation button:disabled{opacity:1;color:#aab4ad;background:#202923;border-color:#4d5a51;cursor:default}
+.navigation button svg{width:21px;height:21px;flex:none}
+.navigation button:focus-visible{outline:3px solid #ffe18b;outline-offset:2px}
+.navigation output{font-size:14px;font-weight:650;color:#fff;text-align:center;line-height:1.2}
+.navigation input[type=range]{height:24px}
+.navigation input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:#67736b}
+.navigation input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-9px;border:2px solid #fff;border-radius:50%;background:var(--accent)}
+.navigation input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:#67736b}
+.navigation input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid #fff;border-radius:50%;background:var(--accent)}
+.side{display:none;width:auto;height:52px;min-height:52px;padding:0 13px;align-items:center;justify-content:center;gap:7px;border:1px solid #68766c;border-radius:12px;background:#111715ed;font-size:14px;font-weight:650}
+@media(min-width:760px){.side{display:flex}}
+@media(max-width:480px){.navigation{gap:5px}.navigation button{min-width:88px;min-height:50px;padding:0 7px;gap:5px;font-size:14px}.navigation button svg{width:19px;height:19px}footer{padding-left:8px;padding-right:8px}}
+@media(max-height:450px){footer{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:3px 8px}.navigation{width:100%;flex:none}.navigation button{min-height:48px}.tools{margin:0 auto}}

@@ -30,3 +30,8 @@
 - El build valida y optimiza la única imagen colocada en `temp-og/` antes de compilar.
 - Reemplaza `public/og-image.jpg` solo después de verificar JPEG sRGB, 1200×630 y peso objetivo menor a 200 KB.
 - Usa modo manual y conserva la imagen fuente intacta.
+
+## V8 — Lectura cómoda
+
+- Amplía los objetivos táctiles de Anterior y Siguiente y mantiene sus etiquetas visibles.
+- Expresa el progreso como número de página y conserva compacto el resto de las herramientas.
