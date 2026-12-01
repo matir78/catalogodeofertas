@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);
 const icons={share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4m-6 8 6 4"/>',prev:'<path d="m15 5-7 7 7 7"/>',next:'<path d="m9 5 7 7-7 7"/>',thumbs:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',zoom:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>',full:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>'};
 for(const [id,key] of Object.entries({share:'share',prev:'prev',next:'next',prevSide:'prev',nextSide:'next',thumbs:'thumbs',zoom:'zoom',full:'full',download:'download',close:'close'})) $(id).insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>`);
 let book=null,bookEpoch=0,realistic=false,bookStarting=false;
-let config={pdf:'/catalogo.pdf',desktopSpread:true,maxRenderPixels:1800000,maxZoom:3},pdf,page=1,busy=false,zoom=1,panX=0,panY=0,revision=0,resizeTimer,toastTimer,observer,thumbEpoch=0,loadingTask;
+let config={pdf:'/catalogo.pdf',title:'Catálogo de ofertas',subtitle:'Felice · Avenida · San José',desktopSpread:true,maxRenderPixels:1800000,maxZoom:3},pdf,page=1,busy=false,zoom=1,panX=0,panY=0,revision=0,resizeTimer,toastTimer,observer,thumbEpoch=0,loadingTask;
 const cache=new Map(), stage=$('stage'),spread=$('spread');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const double=()=>config.desktopSpread&&stage.clientWidth>=760&&stage.clientWidth>stage.clientHeight*1.15;
