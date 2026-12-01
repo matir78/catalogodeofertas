@@ -5,3 +5,7 @@ dist/
 !.env.example
 .DS_Store
 Thumbs.db
+__pycache__/
+*.py[cod]
+# Atomic staging files created while replacing the optimized OG image.
+public/.og-image-*.jpg

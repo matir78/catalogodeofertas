@@ -12,5 +12,24 @@
   "realisticFlip": true,
   "flipDuration": 900,
   "preloadPages": 2,
-  "wheelFlip": true
+  "wheelFlip": true,
+  "social": {
+    "enabled": true,
+    "siteUrl": "",
+    "mode": "manual",
+    "title": "¡Nuevo catálogo de ofertas!",
+    "description": "Descubrí todas nuestras ofertas en un solo lugar.",
+    "headline": "¡NUEVO CATÁLOGO!",
+    "tagline": "Más ofertas. Más ahorro.",
+    "cta": "VER CATÁLOGO",
+    "siteName": "Catálogo de ofertas",
+    "image": "/og-image.jpg",
+    "imageAlt": "Catálogo digital de ofertas",
+    "cover": "",
+    "logos": [],
+    "locale": "es_UY",
+    "backgroundColor": "#151515",
+    "accentColor": "#F8C34E",
+    "version": ""
+  }
 }

@@ -1,49 +1,87 @@
-# Catálogo Digital V2 — Mobile First
+# Catálogo Digital
 
-Visor estático para un único PDF con PDF.js y GulLabs Flipbook Core 3.2.2 (fork de StPageFlip). Sin backend, sin CDN externo en producción. El PDF de muestra se puede reemplazar por el catálogo real.
+Visor de catálogo PDF mobile-first creado con Vite, PDF.js y GulLabs Flipbook Core 3.2.2. El catálogo se compila como sitio estático; la generación de la imagen promocional y los metadatos sociales ocurre durante el build, sin procesamiento Open Graph en el navegador.
 
-## Instalación (Node 22+)
+## Requisitos y desarrollo local
+
+- Node.js 22.18 o superior y pnpm.
+- Python 3 con Pillow 11.3.0 y PyMuPDF 1.26.3 para el paso Open Graph.
 
 ```sh
-npm install
-npm run dev
-npm run build
-npm run preview
+pnpm install --frozen-lockfile
+python -m pip install -r requirements.txt
+pnpm dev
+pnpm build
+pnpm preview
 ```
 
-Netlify: conectar el repositorio (build `npm run build`, publish `dist`, Node 22), o subir `dist` con Netlify Drop. No subir solamente el código fuente a Drop.
+En entornos donde el ejecutable se llame `python3`, se puede usar `python3 -m pip ...`; Netlify instala las herramientas Python al iniciar cada build. El resultado estático queda en `dist/`.
 
-## Actualización
+## Configuración social
 
-Reemplazar `public/catalogo.pdf`, `public/logo.svg` y editar `public/config.json` según necesidad. Hacer un nuevo deploy; la URL no cambia. Usar el PDF con páginas de tamaño uniforme para mejor resultado. Se recomienda PDF optimizado con textos vectoriales y fotos comprimidas.
+Editar `social` en `public/config.json`. Se conservan las demás opciones del visor. Los campos principales son:
 
-## Motor de revista
+| Campo | Uso |
+| --- | --- |
+| `enabled` | Activa o desactiva las etiquetas sociales. |
+| `siteUrl` | URL HTTPS estable del sitio, sin barra final. Tiene prioridad sobre las variables de Netlify. En local puede quedar vacío. |
+| `mode` | `auto`, `manual` o `generated`. |
+| `image` | Ruta dentro de `public/` de la imagen manual/personalizada. Por defecto `/og-image.jpg`. |
+| `cover` | Portada alternativa dentro de `public/` (imagen o PDF). Si está vacío se renderiza la primera página del PDF configurado en `pdf`. |
+| `title`, `description`, `siteName`, `locale`, `imageAlt` | Textos y localización de Open Graph/Twitter. |
+| `headline`, `tagline`, `cta` | Textos que aparecen en la imagen generada. |
+| `backgroundColor`, `accentColor` | Colores hexadecimales del diseño. |
+| `logos` | Lista de rutas de imagen PNG/JPEG/WebP dentro de `public/`; también admite `{ "src": "/comercio.png", "alt": "Comercio" }`. Los logos se presentan en una fila con escala equivalente y proporciones preservadas. |
 
-- El visor ligero presenta primero la página solicitada. El motor realista se importa después y usa HTML con imágenes locales WebP (o el formato que soporte el navegador para canvas.toBlob).
-- Flipbook Core genera el plegado y las sombras. En móvil una página; escritorio doble cuando hay ancho suficiente. Las páginas alejadas conservan únicamente un placeholder; se revocan sus URL temporales y se procesa una imagen a la vez.
-- `Revista` alterna el modo realista y ligero. Ahorro de datos y movimiento reducido prefieren el modo ligero. El zoom usa temporalmente el visor ligero, y al salir del zoom se intenta restaurar la revista.
-- La caché de canvas del visor ligero tiene 5 entradas; las miniaturas se procesan al entrar en pantalla. El motor realista conserva la página actual, la siguiente del pliego en escritorio y hasta dos páginas por lado por defecto.
-- Los límites son objetivos de renderizado, no garantías de RAM o FPS; PDF.js y el navegador tienen memoria propia.
+### Modalidades
 
-## Configuración
+- **`auto`**: usa la imagen de `image` si existe y puede leerse; si no, genera una composición con la portada y los textos configurados.
+- **`manual`**: usa exclusivamente la imagen personalizada. Antes de cada build, `scripts/optimize-og.py` toma la única imagen PNG/JPEG/WebP de `temp-og/`, la valida y reemplaza `public/og-image.jpg` de forma atómica. Si falta o hay más de una candidata, el build falla antes de tocar la imagen pública.
+- **`generated`**: genera siempre la composición con la portada del catálogo o la alternativa de `cover`. Si falla, intenta usar la imagen de `image` como respaldo y lo informa.
 
-`realisticFlip`: habilita modo revista inicialmente; `flipDuration`: 300–1000 ms; `preloadPages`: 1–3 páginas por lado; `maxRenderPixels`: límite por imagen; `maxZoom`: ampliación máxima; `desktopSpread`: doble página; `pdf`, `logo`, `title`, `subtitle`, `accent`, `showDownload`, `showShare`: marca y controles.
+En todos los casos se normaliza a JPEG sRGB, sin transparencia, 1200×630 px. El proceso intenta mantener el peso por debajo de 200 KB. El nombre de salida contiene un hash determinista del contenido, por ejemplo `og-image-a83b29f1.jpg`.
 
-## Verificación pendiente en navegador
+### Imagen manual, portada y logos
 
-El entorno de generación no permite descargar npm. Se comprobó sintaxis JS, JSON y ZIP; no se ejecutó el build ni se probaron gestos en iOS/Android. Tras instalar: probar primera/última página, esquinas, swipe, zoom, cambio de modo, rotación, miniaturas, enlace #p=3, descarga, pantalla completa y PDF de muchas páginas. Si el efecto realista falla, usar Revista para volver al modo ligero o configurar `realisticFlip:false`.
+Guardar tu imagen fuente en `temp-og/`. La carpeta debe contener exactamente una imagen PNG/JPEG/WebP. El script mantiene la fuente intacta y regenera `public/og-image.jpg` en cada build, en JPEG sRGB, 1200×630 y hasta 200 KB. Si la validación o compresión falla, la versión pública anterior se conserva y el build no continúa.
 
-## V3 — papel flexible
-Todas las hojas usan densidad soft y showCover=false. En escritorio se muestran pares desde la página 1. Sombras más intensas, giro desde esquina superior y duración 900 ms. Probar arrastrando una esquina superior o inferior lentamente. Si el modo revista falla, el visor conserva el modo ligero. El ahorro de datos no desactiva automáticamente el modo revista; la preferencia de movimiento reducido sí. No se verificó en navegador.
+La configuración habitual queda así:
 
-## V4 — Rueda del mouse
+```json
+"mode": "manual",
+"image": "/og-image.jpg",
+"cover": "/portada-alternativa.png",
+"logos": ["/comercio-a.png", { "src": "/comercio-b.png", "alt": "Comercio B" }]
+```
 
-Desplazar hacia abajo avanza y hacia arriba retrocede. Funciona también con trackpad. Se limita a un giro por gesto continuo para evitar saltos por inercia. Con zoom activo, la rueda desplaza la página. Ctrl/Cmd + rueda conserva el comportamiento de zoom anterior. Desactivar con `"wheelFlip": false` en `public/config.json`. Probar ambos modos, los extremos del catálogo y el zoom.
+Para que Netlify pueda procesar la imagen, incluye también el archivo fuente de `temp-og/` en el repositorio. La imagen fuente no se modifica; solo se reemplaza `public/og-image.jpg` después de verificar que la optimización terminó correctamente.
 
-## V5 — Plegado móvil bidireccional
+## URLs y metadatos
 
-Se reemplaza page-flip por @gullabs/flipbook-core 3.2.2, cuya corrección de portrait back-curl permite plegar la hoja actual al retroceder. Se conserva una página en móvil. Se precarga también la página anterior al iniciar. Se actualizan las opciones y eventos según MIGRATION.md del motor.
+La URL pública se resuelve desde `social.siteUrl`, `URL` de Netlify o `DEPLOY_PRIME_URL`, en ese orden. Se aceptan URLs HTTPS públicas; no se publican localhost ni dominios de ejemplo. Si no hay un dominio válido, el build advierte y omite canonical y URLs de imagen en vez de inventarlas. Configurar `siteUrl` para builds fuera de Netlify.
 
-Pruebas pendientes en navegador: swipe en ambas direcciones, arrastre de esquinas, botones, rueda, zoom, orientación y salto de página. No se pudo instalar npm en el entorno de generación.
+El paso de build reemplaza las etiquetas sociales existentes en `index.html` y escribe una única copia estática en `dist/index.html`, incluyendo Open Graph, Twitter Card, description y canonical. La imagen con hash obtiene una política `immutable`; HTML y configuración requieren revalidación.
 
-Licencia del motor: MPL-2.0, fuente sin modificaciones disponible en https://github.com/gul-labs/flipbook (versión 3.2.2). Aviso público en /third-party-notices.txt.
+WhatsApp y Facebook mantienen cachés independientes. Cambiar el hash actualiza la URL de imagen publicada, pero no garantiza que las vistas previas antiguas se actualicen de inmediato. Para Facebook, inspeccionar la URL en [Sharing Debugger](https://developers.facebook.com/tools/debug/) y solicitar una nueva extracción. WhatsApp puede tardar más y no ofrece un mecanismo universal de purga.
+
+## Despliegue en Netlify
+
+Conectar el repositorio. `netlify.toml` instala Pillow/PyMuPDF y ejecuta `pnpm run build`, que primero optimiza la imagen de `temp-og/`, después compila Vite e inyecta los metadatos. Netlify publica `dist` y fija Node 22.18.0. Incluye la imagen fuente en el repositorio para que el optimizador la encuentre en cada deploy. Netlify proporciona `URL` y `DEPLOY_PRIME_URL`; para dominios de producción personalizados, es preferible fijar `social.siteUrl` al dominio canónico.
+
+## Actualizar el catálogo
+
+Reemplazar `public/catalogo.pdf`, ajustar `public/config.json` y hacer un nuevo despliegue. En modalidad `generated`, el cambio del PDF modifica los bytes de imagen y por ello su nombre con hash. La URL canónica del catálogo permanece estable y no se cambian códigos QR existentes. Usar páginas de tamaño uniforme y un PDF optimizado para web.
+
+## Diagnóstico
+
+- **Build Python no disponible**: instalar Python 3 y ejecutar `python -m pip install -r requirements.txt`.
+- **No se genera la portada**: verificar la ruta y permisos de lectura de `public/catalogo.pdf` o `social.cover`; consultar las advertencias `[open-graph]` del log.
+- **Imagen fuente no encontrada o ambigua**: dejar exactamente un PNG/JPEG/WebP en `temp-og/` y comprobar que se incluya en el checkout del deploy.
+- **Optimización fallida**: el optimizador conserva `public/og-image.jpg` y detiene el build; revisar el formato y el log `[og-optimizer]`.
+- **No aparece una URL social/canonical**: configurar una URL HTTPS pública en `social.siteUrl` o comprobar las variables de Netlify.
+- **Vista previa antigua**: comprobar el HTML desplegado y el nombre `og-image-<hash>.jpg`; luego solicitar recaptura mediante Facebook Sharing Debugger. Las plataformas mantienen cachés separadas.
+- **Imagen supera 200 KB**: el build reduce progresivamente la calidad JPEG y avisa si aun así excede el objetivo.
+
+## Controles del visor
+
+`public/config.json` conserva las opciones del catálogo: `pdf`, `logo`, `title`, `subtitle`, `accent`, `showDownload`, `showShare`, `desktopSpread`, `realisticFlip`, `flipDuration`, `preloadPages`, `maxRenderPixels`, `maxZoom` y `wheelFlip`. El detalle del comportamiento vigente está en `CHANGELOG.md`.
