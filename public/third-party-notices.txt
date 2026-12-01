@@ -1,0 +1,1 @@
+Flipbook Core 3.2.2 — Copyright (c) 2026 Gul Labs; basado en StPageFlip (Nodlik, MIT). Motor sin modificaciones, MPL-2.0. Código fuente: https://github.com/gul-labs/flipbook/tree/b436092 . Licencia: https://www.mozilla.org/MPL/2.0/ . Avisos originales: https://github.com/gul-labs/flipbook/blob/b436092/NOTICE .

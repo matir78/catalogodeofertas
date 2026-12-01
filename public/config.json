@@ -1,0 +1,16 @@
+{
+  "title": "Catálogo de ofertas",
+  "subtitle": "Descubrí todas las ofertas",
+  "pdf": "/catalogo.pdf",
+  "logo": "/logo.svg",
+  "accent": "#f8c34e",
+  "showDownload": true,
+  "showShare": true,
+  "desktopSpread": true,
+  "maxRenderPixels": 1800000,
+  "maxZoom": 3,
+  "realisticFlip": true,
+  "flipDuration": 900,
+  "preloadPages": 2,
+  "wheelFlip": true
+}
